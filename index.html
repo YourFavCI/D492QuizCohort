@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D492 CompTIA Data+ Teach-Back</title>
+  <title>D492 Teach-Back | Instructor Dashboard</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>D492 CompTIA Data+ Teach-Back</h1>
-      <span>Live 40-Question Assessment</span>
+      <h1>D492 Teach-Back: Instructor Dashboard</h1>
+      <span>Anonymous Live Proctor &amp; Report Generator</span>
     </div>
     <div style="display:flex; align-items:center; gap:0.6rem;">
       <button id="a11y-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="a11y-panel">
         Accessibility
       </button>
-      <div id="student-status-pill" class="pill" style="background:rgba(56,189,248,0.16); color:#38bdf8;">
-        Connecting...
-      </div>
+      <button id="inst-new-session-btn" class="btn btn-primary">Start Live Teach-Back Session</button>
     </div>
   </header>
 
@@ -33,52 +31,85 @@
   </div>
 
   <main class="container">
-    <section id="locked-view" class="card hidden">
-      <h2>Session Unavailable</h2>
-      <p id="locked-reason" style="color:var(--text-muted); margin-top:0.5rem;">
-        This teach-back link has expired or is no longer active. Please ask your Course Instructor for a live session link.
+    <div class="privacy-banner no-print">
+      <strong>Remember: No student names or emails are stored.</strong>
+    </div>
+
+    <section id="inst-idle-view" class="card">
+      <h2>Ready for a Live Teach-Back</h2>
+      <p style="color:var(--text-muted); margin-top:0.4rem;">
+        Click <strong>Start Live Teach-Back Session</strong> above to generate a unique, one-time link for your student.
+        40 random questions (8 per domain, shuffled with randomized answer choices) will be drawn automatically.
       </p>
     </section>
 
-    <section id="exam-view" class="card hidden">
-      <div class="q-meta">
-        <span id="q-progress-text">Question 1 of 40</span>
-      </div>
-      <div class="progress-wrap">
-        <div id="q-progress-fill" class="progress-fill"></div>
+    <section id="inst-session-card" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <span style="font-size:0.76rem; color:var(--text-muted); text-transform:uppercase;">Active Session ID</span>
+          <h2 id="inst-session-id" style="font-family:var(--mono); color:var(--accent);">------</h2>
+        </div>
+        <div id="inst-live-badge" class="pill" style="background:rgba(56,189,248,0.16); color:#38bdf8;">
+          Waiting for student...
+        </div>
       </div>
 
-      <p id="q-text" class="q-text">Loading question...</p>
-      <div id="q-options" class="options-list"></div>
-
-      <div style="display:flex; justify-content:flex-end; margin-top:1.25rem;">
-        <button id="submit-answer-btn" class="btn btn-primary" disabled>Submit Answer</button>
+      <div class="session-link-box no-print">
+        <input type="text" id="inst-student-link" readonly />
+        <button id="inst-copy-link-btn" class="btn btn-ghost">Copy Link</button>
+        <button id="inst-end-delete-btn" class="btn btn-danger">End &amp; Delete Session</button>
       </div>
     </section>
 
-    <section id="student-results-view" class="card hidden">
-      <div class="notice-banner no-print" id="student-wipe-notice"></div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-        <div>
-          <h2>Teach-Back Summary Report</h2>
-          <p id="student-report-meta" style="font-size:0.84rem; color:var(--text-muted);"></p>
-        </div>
-        <button id="student-print-btn" class="btn btn-primary no-print">Print / Save PDF</button>
-      </div>
-
+    <section id="inst-live-view" class="card hidden">
       <div class="kpi-grid">
         <div class="kpi-box">
-          <span>Questions Correct</span>
-          <strong id="student-score-count">0 / 40</strong>
+          <span>Progress</span>
+          <strong id="inst-progress">0 / 40</strong>
+        </div>
+        <div class="kpi-box">
+          <span>Score</span>
+          <strong id="inst-score">0 / 0</strong>
+        </div>
+        <div class="kpi-box">
+          <span>Readiness (32/40 = Pass)</span>
+          <strong id="inst-pass-status">In Progress</strong>
+        </div>
+        <div class="kpi-box">
+          <span>Total Time</span>
+          <strong id="inst-total-time">0m 0s</strong>
         </div>
       </div>
 
-      <h3 style="font-size:0.98rem; margin:1rem 0 0.65rem;">Domain Breakdown</h3>
-      <div id="student-domain-bars"></div>
+      <h3 style="font-size:0.95rem; margin:0.75rem 0 0.5rem;">Live Student View &amp; Current Question</h3>
+      <div id="inst-current-question-box" class="review-item">
+        Waiting for student to start Question 1...
+      </div>
+    </section>
 
-      <h3 style="font-size:0.98rem; margin:1.25rem 0 0.65rem;">Topics to Review</h3>
-      <div id="student-review-list"></div>
+    <section id="inst-results-view" class="card hidden">
+      <div class="notice-banner no-print" id="inst-wipe-notice"></div>
+
+      <div class="no-print" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end; margin-bottom:1.25rem;">
+        <div style="flex:1; min-width:220px;">
+          <label for="inst-local-name" style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">
+            Student Name (Local Only for PDF Print, Never Stored)
+          </label>
+          <input type="text" id="inst-local-name" placeholder="Optional: type student name for printed PDF" />
+        </div>
+        <button id="inst-print-btn" class="btn btn-success">Print / Save PDF Summary</button>
+      </div>
+
+      <div class="print-only" style="margin-bottom:1rem;">
+        <h2>D492 CompTIA Data+ Teach-Back Report</h2>
+        <p id="inst-print-student-line"></p>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin:0.75rem 0 0.65rem;">Domain Mastery Breakdown</h3>
+      <div id="inst-domain-bars"></div>
+
+      <h3 style="font-size:0.98rem; margin:1.25rem 0 0.65rem;">Missed Questions &amp; Timing Debrief</h3>
+      <div id="inst-missed-list"></div>
     </section>
   </main>
 
@@ -93,6 +124,6 @@
   <script src="data/questions-d4.js"></script>
   <script src="data/questions-d5.js"></script>
   <script src="js/a11y.js"></script>
-  <script src="js/student.js"></script>
+  <script src="js/instructor.js"></script>
 </body>
 </html>

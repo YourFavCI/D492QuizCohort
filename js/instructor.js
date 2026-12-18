@@ -97,8 +97,8 @@
     await db.collection("sessions").doc(sessionId).set(payload);
 
     currentSessionId = sessionId;
-    const baseUrl = window.location.href.replace(/instructor\.html.*$/i, "index.html");
-    const studentUrl = `${baseUrl}?session=${sessionId}`;
+    const baseUrl = window.location.href.replace(/index\.html.*$/i, "").replace(/\/?$/, "/");
+    const studentUrl = `${baseUrl}student.html?session=${sessionId}`;
 
     dom.idleView.classList.add("hidden");
     dom.sessionCard.classList.remove("hidden");

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D492 CompTIA Data+ Teach-Back</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>D492 CompTIA Data+ Teach-Back</h1>
+      <span>Live 40-Question Assessment</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.6rem;">
+      <button id="a11y-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="a11y-panel">
+        Accessibility
+      </button>
+      <div id="student-status-pill" class="pill" style="background:rgba(56,189,248,0.16); color:#38bdf8;">
+        Connecting...
+      </div>
+    </div>
+  </header>
+
+  <div id="a11y-panel" class="a11y-panel hidden no-print" role="region" aria-label="Accessibility Controls">
+    <div class="a11y-group">
+      <span>Text Size:</span>
+      <button id="a11y-font-dec" class="btn btn-ghost" aria-label="Decrease text size">A-</button>
+      <button id="a11y-font-inc" class="btn btn-ghost" aria-label="Increase text size">A+</button>
+    </div>
+    <button id="a11y-theme-toggle" class="btn btn-ghost">Light Mode</button>
+    <button id="a11y-contrast-toggle" class="btn btn-ghost">High Contrast</button>
+  </div>
+
+  <main class="container">
+    <section id="locked-view" class="card hidden">
+      <h2>Session Unavailable</h2>
+      <p id="locked-reason" style="color:var(--text-muted); margin-top:0.5rem;">
+        This teach-back link has expired or is no longer active. Please ask your Course Instructor for a live session link.
+      </p>
+    </section>
+
+    <section id="exam-view" class="card hidden">
+      <div class="q-meta">
+        <span id="q-progress-text">Question 1 of 40</span>
+      </div>
+      <div class="progress-wrap">
+        <div id="q-progress-fill" class="progress-fill"></div>
+      </div>
+
+      <p id="q-text" class="q-text">Loading question...</p>
+      <div id="q-options" class="options-list"></div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:1.25rem;">
+        <button id="submit-answer-btn" class="btn btn-primary" disabled>Submit Answer</button>
+      </div>
+    </section>
+
+    <section id="student-results-view" class="card hidden">
+      <div class="notice-banner no-print" id="student-wipe-notice"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <h2>Teach-Back Summary Report</h2>
+          <p id="student-report-meta" style="font-size:0.84rem; color:var(--text-muted);"></p>
+        </div>
+        <button id="student-print-btn" class="btn btn-primary no-print">Print / Save PDF</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <span>Questions Correct</span>
+          <strong id="student-score-count">0 / 40</strong>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin:1rem 0 0.65rem;">Domain Breakdown</h3>
+      <div id="student-domain-bars"></div>
+
+      <h3 style="font-size:0.98rem; margin:1.25rem 0 0.65rem;">Topics to Review</h3>
+      <div id="student-review-list"></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>window.QUESTION_BANK = [];</script>
+  <script src="data/config.js"></script>
+  <script src="data/questions-d1.js"></script>
+  <script src="data/questions-d2.js"></script>
+  <script src="data/questions-d3.js"></script>
+  <script src="data/questions-d4.js"></script>
+  <script src="data/questions-d5.js"></script>
+  <script src="js/a11y.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>
