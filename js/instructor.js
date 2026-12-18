@@ -59,6 +59,7 @@
       drawn.push(...pool.slice(0, perDomain));
     });
 
+    // Shuffle all 40 together so they never run domain by domain
     return shuffle(drawn).map((q) => q.id);
   }
 
@@ -81,13 +82,11 @@
     const sessionId = generateSessionId();
     const questionIds = drawStratifiedQuestions();
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + cfg.rules.sessionMaxHours * 60 * 60 * 1000);
 
     const payload = {
       sessionId: sessionId,
       status: "active",
       createdAt: now.toISOString(),
-      expiresAt: expiresAt.toISOString(),
       completedAt: null,
       questionIds: questionIds,
       currentIndex: 0,
@@ -109,7 +108,7 @@
     dom.sessionIdText.textContent = sessionId;
     dom.linkInput.value = studentUrl;
     dom.localNameInput.value = "";
-    dom.liveBadge.textContent = "Active - Ready for Student";
+    dom.liveBadge.textContent = "Active: Ready for Student";
     dom.liveBadge.style.color = "#38bdf8";
 
     listenToSession(sessionId);
@@ -139,31 +138,30 @@
         const passed = correctCount >= cfg.rules.passThresholdCorrect;
         dom.passStatus.textContent = passed ? "PASS" : "NEEDS REVIEW";
         dom.passStatus.style.color = passed ? "#10b981" : "#ef4444";
-        dom.liveBadge.textContent = "Completed - Save PDF & Wipe";
+        dom.liveBadge.textContent = "Completed: Save PDF & Wipe";
         dom.liveBadge.style.color = "#10b981";
-        renderInstructorResults(answers, totalQ, bankById);
+        renderInstructorResults(answers, bankById);
         return;
       }
 
       dom.passStatus.textContent = "In Progress";
-      dom.passStatus.style.color = "#f8fafc";
+      dom.passStatus.style.color = "var(--text-main)";
 
       const nextQId = currentData.questionIds[answeredCount];
       const nextQ = bankById[nextQId];
       if (nextQ) {
         dom.currentQBox.innerHTML = `
           <div><strong>Live Q${answeredCount + 1} (Domain ${nextQ.domainId}):</strong> ${nextQ.question}</div>
-          <div class="clue-line"><strong>Answer Key:</strong> ${nextQ.correct} (${nextQ.options[nextQ.correct]})</div>
+          <div class="clue-line"><strong>Answer Key:</strong> ${nextQ.options[nextQ.correct]}</div>
         `;
       }
     });
   }
 
-  function renderInstructorResults(answers, totalQ, bankById) {
+  function renderInstructorResults(answers, bankById) {
     dom.resultsView.classList.remove("hidden");
     dom.wipeNotice.textContent = cfg.notices.instructorWipeNotice;
 
-    // Domain Breakdown
     const domainStats = {};
     cfg.domains.forEach((d) => { domainStats[d.id] = { correct: 0, total: 0, name: d.name }; });
     answers.forEach((a) => {
@@ -193,7 +191,6 @@
       `;
     }).join("");
 
-    // Missed Questions + Per-Question Timing
     const missed = answers.filter((a) => !a.isCorrect);
     if (missed.length === 0) {
       dom.missedList.innerHTML = `<p style="color:var(--green);">No missed questions in this teach-back session.</p>`;
@@ -202,7 +199,6 @@
 
     dom.missedList.innerHTML = missed.map((m, i) => {
       const q = bankById[m.questionId];
-      const supp = (window.SUPPLEMENTAL_NOTES && q && window.SUPPLEMENTAL_NOTES[q.supplementalKey]) || null;
       return `
         <div class="review-item">
           <div style="display:flex; justify-content:space-between; gap:0.5rem;">
@@ -210,9 +206,9 @@
             <span style="font-family:var(--mono); font-size:0.78rem; color:var(--text-muted);">${m.seconds || 0}s</span>
           </div>
           <div style="margin-top:0.25rem;">${q ? q.question : "Question"}</div>
-          <div style="margin-top:0.3rem; font-size:0.84rem; color:#fca5a5;">Student chose: ${m.chosen}${q ? " (" + q.options[m.chosen] + ")" : ""}</div>
-          <div style="font-size:0.84rem; color:#6ee7b7;">Correct answer: ${m.correct}${q ? " (" + q.options[m.correct] + ")" : ""}</div>
-          ${supp && supp.examTip ? `<div class="clue-line"><strong>Debrief Clue:</strong> ${supp.examTip}</div>` : ""}
+          <div style="margin-top:0.3rem; font-size:0.84rem; color:#fca5a5;">Student chose: ${q ? q.options[m.chosen] : m.chosen}</div>
+          <div style="font-size:0.84rem; color:#6ee7b7;">Correct answer: ${q ? q.options[m.correct] : m.correct}</div>
+          ${q && q.note ? `<div class="clue-line"><strong>Debrief Clue:</strong> ${q.note}</div>` : ""}
         </div>
       `;
     }).join("");
@@ -221,7 +217,7 @@
   async function endAndDeleteSession() {
     if (!currentSessionId) return;
     const ok = window.confirm(
-      "End and permanently delete this anonymous session from Firebase? Make sure you have saved the PDF report first."
+      "End and permanently delete this anonymous session? Make sure you have saved the PDF report first."
     );
     if (!ok) return;
 

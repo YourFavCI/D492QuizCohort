@@ -12,13 +12,27 @@
       <h1>D492 CompTIA Data+ Teach-Back</h1>
       <span>Live 40-Question Assessment</span>
     </div>
-    <div id="student-status-pill" class="pill" style="background:rgba(56,189,248,0.16); color:#38bdf8;">
-      Connecting...
+    <div style="display:flex; align-items:center; gap:0.6rem;">
+      <button id="a11y-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="a11y-panel">
+        Accessibility
+      </button>
+      <div id="student-status-pill" class="pill" style="background:rgba(56,189,248,0.16); color:#38bdf8;">
+        Connecting...
+      </div>
     </div>
   </header>
 
+  <div id="a11y-panel" class="a11y-panel hidden no-print" role="region" aria-label="Accessibility Controls">
+    <div class="a11y-group">
+      <span>Text Size:</span>
+      <button id="a11y-font-dec" class="btn btn-ghost" aria-label="Decrease text size">A-</button>
+      <button id="a11y-font-inc" class="btn btn-ghost" aria-label="Increase text size">A+</button>
+    </div>
+    <button id="a11y-theme-toggle" class="btn btn-ghost">Light Mode</button>
+    <button id="a11y-contrast-toggle" class="btn btn-ghost">High Contrast</button>
+  </div>
+
   <main class="container">
-    <!-- Blocked / Expired Screen -->
     <section id="locked-view" class="card hidden">
       <h2>Session Unavailable</h2>
       <p id="locked-reason" style="color:var(--text-muted); margin-top:0.5rem;">
@@ -26,11 +40,9 @@
       </p>
     </section>
 
-    <!-- Active Exam View -->
     <section id="exam-view" class="card hidden">
       <div class="q-meta">
         <span id="q-progress-text">Question 1 of 40</span>
-        <span id="q-timer-text" style="font-family:var(--mono);">00:00</span>
       </div>
       <div class="progress-wrap">
         <div id="q-progress-fill" class="progress-fill"></div>
@@ -44,7 +56,6 @@
       </div>
     </section>
 
-    <!-- Student End-of-Session Summary -->
     <section id="student-results-view" class="card hidden">
       <div class="notice-banner no-print" id="student-wipe-notice"></div>
 
@@ -61,13 +72,9 @@
           <span>Questions Correct</span>
           <strong id="student-score-count">0 / 40</strong>
         </div>
-        <div class="kpi-box">
-          <span>Total Time</span>
-          <strong id="student-total-time">0m 0s</strong>
-        </div>
       </div>
 
-      <h3 style="font-size:0.98rem; margin:1rem 0 0.65rem;">Domain Readiness Breakdown</h3>
+      <h3 style="font-size:0.98rem; margin:1rem 0 0.65rem;">Domain Breakdown</h3>
       <div id="student-domain-bars"></div>
 
       <h3 style="font-size:0.98rem; margin:1.25rem 0 0.65rem;">Topics to Review</h3>
@@ -75,14 +82,17 @@
     </section>
   </main>
 
-  <!-- Firebase Compat SDKs (zero build tools required for GitHub Pages) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- Decentralized Data & Student Engine -->
+  <script>window.QUESTION_BANK = [];</script>
   <script src="data/config.js"></script>
-  <script src="data/questions.js"></script>
-  <script src="data/supplemental.js"></script>
+  <script src="data/questions-d1.js"></script>
+  <script src="data/questions-d2.js"></script>
+  <script src="data/questions-d3.js"></script>
+  <script src="data/questions-d4.js"></script>
+  <script src="data/questions-d5.js"></script>
+  <script src="js/a11y.js"></script>
   <script src="js/student.js"></script>
 </body>
 </html>

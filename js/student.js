@@ -11,9 +11,8 @@
   let sessionRef = null;
   let sessionData = null;
   let questions = [];
-  let selectedLetter = null;
+  let selectedOrigLetter = null;
   let questionStartMs = Date.now();
-  let timerHandle = null;
 
   const dom = {
     statusPill: document.getElementById("student-status-pill"),
@@ -22,7 +21,6 @@
     examView: document.getElementById("exam-view"),
     qProgressText: document.getElementById("q-progress-text"),
     qProgressFill: document.getElementById("q-progress-fill"),
-    qTimerText: document.getElementById("q-timer-text"),
     qText: document.getElementById("q-text"),
     qOptions: document.getElementById("q-options"),
     submitBtn: document.getElementById("submit-answer-btn"),
@@ -30,11 +28,19 @@
     wipeNotice: document.getElementById("student-wipe-notice"),
     reportMeta: document.getElementById("student-report-meta"),
     scoreCount: document.getElementById("student-score-count"),
-    totalTime: document.getElementById("student-total-time"),
     domainBars: document.getElementById("student-domain-bars"),
     reviewList: document.getElementById("student-review-list"),
     printBtn: document.getElementById("student-print-btn")
   };
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
 
   function showLocked(msg) {
     dom.examView.classList.add("hidden");
@@ -45,13 +51,7 @@
     dom.statusPill.style.color = "#fca5a5";
   }
 
-  function formatDuration(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}m ${s}s`;
-  }
-
-  function getTier(pct) {
+  function getTierColor(pct) {
     for (const t of cfg.domainTiers) {
       if (pct >= t.minPct) return t;
     }
@@ -79,7 +79,6 @@
         return;
       }
 
-      // Map questionIds back to full question objects
       const bankById = {};
       (window.QUESTION_BANK || []).forEach((q) => { bankById[q.id] = q; });
       questions = (sessionData.questionIds || []).map((id) => bankById[id]).filter(Boolean);
@@ -110,17 +109,21 @@
     }
 
     const q = questions[idx];
-    selectedLetter = null;
+    selectedOrigLetter = null;
     dom.submitBtn.disabled = true;
     dom.qProgressText.textContent = `Question ${idx + 1} of ${questions.length}`;
     dom.qProgressFill.style.width = `${Math.round((idx / questions.length) * 100)}%`;
     dom.qText.textContent = q.question;
 
-    dom.qOptions.innerHTML = ["A", "B", "C", "D"]
-      .map((letter) => `
-        <button type="button" class="option-btn" data-letter="${letter}">
-          <span class="option-key">${letter}.</span>
-          <span>${q.options[letter]}</span>
+    // Shuffle answer options while tracking original letter key
+    const origKeys = shuffle(["A", "B", "C", "D"]);
+    const displayLabels = ["A", "B", "C", "D"];
+
+    dom.qOptions.innerHTML = origKeys
+      .map((origKey, i) => `
+        <button type="button" class="option-btn" data-orig="${origKey}">
+          <span class="option-key">${displayLabels[i]}.</span>
+          <span>${q.options[origKey]}</span>
         </button>
       `).join("");
 
@@ -128,37 +131,29 @@
       btn.addEventListener("click", () => {
         dom.qOptions.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
-        selectedLetter = btn.dataset.letter;
+        selectedOrigLetter = btn.dataset.orig;
         dom.submitBtn.disabled = false;
       });
     });
 
-    // Per-question timer
+    // Hidden timer recorded only for instructor pacing
     questionStartMs = Date.now();
-    clearInterval(timerHandle);
-    timerHandle = setInterval(() => {
-      const sec = Math.floor((Date.now() - questionStartMs) / 1000);
-      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-      const ss = String(sec % 60).padStart(2, "0");
-      dom.qTimerText.textContent = `${mm}:${ss}`;
-    }, 1000);
   }
 
   async function handleSubmitAnswer() {
-    if (!selectedLetter) return;
+    if (!selectedOrigLetter) return;
     dom.submitBtn.disabled = true;
-    clearInterval(timerHandle);
 
     const answers = sessionData.answers || {};
     const idx = Object.keys(answers).length;
     const q = questions[idx];
     const secondsSpent = Math.max(1, Math.round((Date.now() - questionStartMs) / 1000));
-    const isCorrect = selectedLetter === q.correct;
+    const isCorrect = selectedOrigLetter === q.correct;
 
     const entry = {
       questionId: q.id,
       domainId: q.domainId,
-      chosen: selectedLetter,
+      chosen: selectedOrigLetter,
       correct: q.correct,
       isCorrect: isCorrect,
       seconds: secondsSpent
@@ -177,7 +172,6 @@
   }
 
   async function completeSession() {
-    clearInterval(timerHandle);
     sessionData.status = "completed";
     sessionData.completedAt = new Date().toISOString();
 
@@ -200,10 +194,9 @@
     const correctCount = answers.filter((a) => a.isCorrect).length;
 
     dom.scoreCount.textContent = `${correctCount} / ${totalQ}`;
-    dom.totalTime.textContent = formatDuration(sessionData.totalSeconds || 0);
     dom.reportMeta.textContent = `Completed ${new Date().toLocaleString()} | Session ID: ${sessionId}`;
 
-    // Domain Breakdown (No Pass/Fail label on student side)
+    // Color-coded bars only (no Exemplary/Competent/Needs Review labels and no Pass/Fail)
     const domainStats = {};
     cfg.domains.forEach((d) => { domainStats[d.id] = { correct: 0, total: 0, name: d.name }; });
     answers.forEach((a) => {
@@ -216,15 +209,12 @@
     dom.domainBars.innerHTML = cfg.domains.map((d) => {
       const st = domainStats[d.id];
       const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
-      const tier = getTier(pct);
+      const tier = getTierColor(pct);
       return `
         <div class="domain-row">
           <div class="domain-labels">
             <span><strong>Domain ${d.id}:</strong> ${d.name}</span>
-            <span>
-              <strong>${st.correct} / ${st.total}</strong>
-              <span class="pill" style="background:${tier.bg}; color:${tier.color}; margin-left:0.4rem;">${tier.label}</span>
-            </span>
+            <span><strong>${st.correct} / ${st.total}</strong></span>
           </div>
           <div class="domain-track">
             <div class="domain-fill" style="width:${pct}%; background:${tier.color};"></div>
@@ -233,7 +223,6 @@
       `;
     }).join("");
 
-    // Short missed-topic clues (keeps live teach-back discussion valuable)
     const bankById = {};
     (window.QUESTION_BANK || []).forEach((q) => { bankById[q.id] = q; });
     const missed = answers.filter((a) => !a.isCorrect);
@@ -245,13 +234,12 @@
 
     dom.reviewList.innerHTML = missed.map((m, i) => {
       const q = bankById[m.questionId];
-      const supp = (window.SUPPLEMENTAL_NOTES && q && window.SUPPLEMENTAL_NOTES[q.supplementalKey]) || null;
       return `
         <div class="review-item">
           <div><strong>${i + 1}. Domain ${m.domainId}:</strong> ${q ? q.question : "Question"}</div>
-          <div style="margin-top:0.3rem; font-size:0.84rem; color:#fca5a5;">Your choice: ${m.chosen}${q ? " (" + q.options[m.chosen] + ")" : ""}</div>
-          <div style="font-size:0.84rem; color:#6ee7b7;">Correct choice: ${m.correct}${q ? " (" + q.options[m.correct] + ")" : ""}</div>
-          ${supp && supp.examTip ? `<div class="clue-line"><strong>Quick Clue:</strong> ${supp.examTip}</div>` : ""}
+          <div style="margin-top:0.3rem; font-size:0.84rem; color:#fca5a5;">Your choice: ${q ? q.options[m.chosen] : m.chosen}</div>
+          <div style="font-size:0.84rem; color:#6ee7b7;">Correct answer: ${q ? q.options[m.correct] : m.correct}</div>
+          ${q && q.note ? `<div class="clue-line"><strong>Quick Clue:</strong> ${q.note}</div>` : ""}
         </div>
       `;
     }).join("");

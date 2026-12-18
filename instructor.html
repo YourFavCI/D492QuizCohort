@@ -12,20 +12,37 @@
       <h1>D492 Teach-Back: Instructor Dashboard</h1>
       <span>Anonymous Live Proctor &amp; Report Generator</span>
     </div>
-    <button id="inst-new-session-btn" class="btn btn-primary">Start Live Teach-Back Session</button>
+    <div style="display:flex; align-items:center; gap:0.6rem;">
+      <button id="a11y-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="a11y-panel">
+        Accessibility
+      </button>
+      <button id="inst-new-session-btn" class="btn btn-primary">Start Live Teach-Back Session</button>
+    </div>
   </header>
 
+  <div id="a11y-panel" class="a11y-panel hidden no-print" role="region" aria-label="Accessibility Controls">
+    <div class="a11y-group">
+      <span>Text Size:</span>
+      <button id="a11y-font-dec" class="btn btn-ghost" aria-label="Decrease text size">A-</button>
+      <button id="a11y-font-inc" class="btn btn-ghost" aria-label="Increase text size">A+</button>
+    </div>
+    <button id="a11y-theme-toggle" class="btn btn-ghost">Light Mode</button>
+    <button id="a11y-contrast-toggle" class="btn btn-ghost">High Contrast</button>
+  </div>
+
   <main class="container">
-    <!-- Idle / Start Screen -->
+    <div class="privacy-banner no-print">
+      <strong>Remember: No student names or emails are stored.</strong>
+    </div>
+
     <section id="inst-idle-view" class="card">
       <h2>Ready for a Live Teach-Back</h2>
       <p style="color:var(--text-muted); margin-top:0.4rem;">
         Click <strong>Start Live Teach-Back Session</strong> above to generate a unique, one-time link for your student.
-        40 random questions (8 per domain) will be drawn automatically. No student names or emails are stored in Firebase.
+        40 random questions (8 per domain, shuffled with randomized answer choices) will be drawn automatically.
       </p>
     </section>
 
-    <!-- Active Session Control Bar -->
     <section id="inst-session-card" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
@@ -44,7 +61,6 @@
       </div>
     </section>
 
-    <!-- Live Metrics & Pass Status -->
     <section id="inst-live-view" class="card hidden">
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -71,14 +87,13 @@
       </div>
     </section>
 
-    <!-- Instructor Final Report & Print-Before-Wipe -->
     <section id="inst-results-view" class="card hidden">
       <div class="notice-banner no-print" id="inst-wipe-notice"></div>
 
       <div class="no-print" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end; margin-bottom:1.25rem;">
         <div style="flex:1; min-width:220px;">
           <label for="inst-local-name" style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">
-            Student Name (Local Only for PDF Print, Never Saved to Firebase)
+            Student Name (Local Only for PDF Print, Never Stored)
           </label>
           <input type="text" id="inst-local-name" placeholder="Optional: type student name for printed PDF" />
         </div>
@@ -98,14 +113,17 @@
     </section>
   </main>
 
-  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- Decentralized Data & Instructor Engine -->
+  <script>window.QUESTION_BANK = [];</script>
   <script src="data/config.js"></script>
-  <script src="data/questions.js"></script>
-  <script src="data/supplemental.js"></script>
+  <script src="data/questions-d1.js"></script>
+  <script src="data/questions-d2.js"></script>
+  <script src="data/questions-d3.js"></script>
+  <script src="data/questions-d4.js"></script>
+  <script src="data/questions-d5.js"></script>
+  <script src="js/a11y.js"></script>
   <script src="js/instructor.js"></script>
 </body>
 </html>
