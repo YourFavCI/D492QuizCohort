@@ -287,19 +287,48 @@ input[type="text"] {
 .print-only { display: none; }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
-  .topbar, .no-print, .a11y-panel { display: none !important; }
-  .card {
-    background: #fff !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #111 !important;
-    break-inside: avoid;
+  @page {
+    size: auto;
+    margin: 0;
   }
-  .kpi-box, .review-item {
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    margin: 12mm 14mm !important;
+  }
+
+  .topbar, .no-print, .a11y-panel {
+    display: none !important;
+  }
+
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #111111 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .kpi-box, .review-item, .domain-row {
     background: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
-    color: #111 !important;
+    color: #111111 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
-  .domain-track { background: #e2e8f0 !important; }
-  .print-only { display: block !important; }
+
+  .domain-track {
+    background: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
 }
